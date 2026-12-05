@@ -1,0 +1,604 @@
+{
+  "E1_zenodo_only": {
+    "overall": {
+      "accuracy": 0.9972,
+      "precision": 0.9966,
+      "recall": 0.9975,
+      "macro_f1": 0.997,
+      "confusion_matrix": [
+        [
+          2884,
+          3
+        ],
+        [
+          18,
+          4505
+        ]
+      ],
+      "support": 7410
+    },
+    "per_language": {
+      "gu": {
+        "accuracy": 0.9977,
+        "precision": 0.9973,
+        "recall": 0.9981,
+        "macro_f1": 0.9977,
+        "confusion_matrix": [
+          [
+            922,
+            0
+          ],
+          [
+            5,
+            1295
+          ]
+        ],
+        "support": 2222
+      },
+      "hi": {
+        "accuracy": 0.9951,
+        "precision": 0.9952,
+        "recall": 0.9951,
+        "macro_f1": 0.9951,
+        "confusion_matrix": [
+          [
+            1137,
+            3
+          ],
+          [
+            8,
+            1109
+          ]
+        ],
+        "support": 2257
+      },
+      "mr": {
+        "accuracy": 1.0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "macro_f1": 1.0,
+        "confusion_matrix": [
+          [
+            106,
+            0
+          ],
+          [
+            0,
+            1111
+          ]
+        ],
+        "support": 1217
+      },
+      "te": {
+        "accuracy": 0.9971,
+        "precision": 0.9965,
+        "recall": 0.9975,
+        "macro_f1": 0.997,
+        "confusion_matrix": [
+          [
+            719,
+            0
+          ],
+          [
+            5,
+            990
+          ]
+        ],
+        "support": 1714
+      }
+    },
+    "unseen_telugu_e4": {
+      "accuracy": 0.44,
+      "precision": 0.234,
+      "recall": 0.44,
+      "macro_f1": 0.3056,
+      "confusion_matrix": [
+        [
+          44,
+          6
+        ],
+        [
+          50,
+          0
+        ]
+      ],
+      "support": 100
+    }
+  },
+  "E2_multi_source_tfidf": {
+    "overall": {
+      "accuracy": 0.9813,
+      "precision": 0.9811,
+      "recall": 0.9814,
+      "macro_f1": 0.9812,
+      "confusion_matrix": [
+        [
+          6084,
+          89
+        ],
+        [
+          152,
+          6536
+        ]
+      ],
+      "support": 12861
+    },
+    "per_language": {
+      "en": {
+        "accuracy": 0.9923,
+        "precision": 0.9923,
+        "recall": 0.9923,
+        "macro_f1": 0.9923,
+        "confusion_matrix": [
+          [
+            1371,
+            9
+          ],
+          [
+            12,
+            1334
+          ]
+        ],
+        "support": 2726
+      },
+      "gu": {
+        "accuracy": 0.9973,
+        "precision": 0.9968,
+        "recall": 0.9977,
+        "macro_f1": 0.9972,
+        "confusion_matrix": [
+          [
+            922,
+            0
+          ],
+          [
+            6,
+            1294
+          ]
+        ],
+        "support": 2222
+      },
+      "hi": {
+        "accuracy": 0.9948,
+        "precision": 0.9947,
+        "recall": 0.9949,
+        "macro_f1": 0.9948,
+        "confusion_matrix": [
+          [
+            1201,
+            4
+          ],
+          [
+            9,
+            1294
+          ]
+        ],
+        "support": 2508
+      },
+      "ml": {
+        "accuracy": 0.7244,
+        "precision": 0.7247,
+        "recall": 0.7252,
+        "macro_f1": 0.7243,
+        "confusion_matrix": [
+          [
+            135,
+            47
+          ],
+          [
+            58,
+            141
+          ]
+        ],
+        "support": 381
+      },
+      "mr": {
+        "accuracy": 0.9984,
+        "precision": 0.9991,
+        "recall": 0.9906,
+        "macro_f1": 0.9948,
+        "confusion_matrix": [
+          [
+            104,
+            2
+          ],
+          [
+            0,
+            1111
+          ]
+        ],
+        "support": 1217
+      },
+      "ta": {
+        "accuracy": 0.9589,
+        "precision": 0.9506,
+        "recall": 0.9222,
+        "macro_f1": 0.9355,
+        "confusion_matrix": [
+          [
+            1634,
+            25
+          ],
+          [
+            61,
+            373
+          ]
+        ],
+        "support": 2093
+      },
+      "te": {
+        "accuracy": 0.9953,
+        "precision": 0.9948,
+        "recall": 0.9956,
+        "macro_f1": 0.9952,
+        "confusion_matrix": [
+          [
+            717,
+            2
+          ],
+          [
+            6,
+            989
+          ]
+        ],
+        "support": 1714
+      }
+    },
+    "tuning": {
+      "best_c": 5.0,
+      "loaded_cached": true
+    }
+  },
+  "E2_multi_source_xlmr": {
+    "overall": {
+      "accuracy": 0.9457,
+      "precision": 0.9458,
+      "recall": 0.9458,
+      "macro_f1": 0.9457,
+      "confusion_matrix": [
+        [
+          818,
+          38
+        ],
+        [
+          56,
+          819
+        ]
+      ],
+      "support": 1731
+    },
+    "per_language": {
+      "en": {
+        "accuracy": 0.988,
+        "precision": 0.9883,
+        "recall": 0.988,
+        "macro_f1": 0.988,
+        "confusion_matrix": [
+          [
+            125,
+            0
+          ],
+          [
+            3,
+            122
+          ]
+        ],
+        "support": 250
+      },
+      "gu": {
+        "accuracy": 0.972,
+        "precision": 0.9723,
+        "recall": 0.972,
+        "macro_f1": 0.972,
+        "confusion_matrix": [
+          [
+            123,
+            2
+          ],
+          [
+            5,
+            120
+          ]
+        ],
+        "support": 250
+      },
+      "hi": {
+        "accuracy": 0.988,
+        "precision": 0.988,
+        "recall": 0.988,
+        "macro_f1": 0.988,
+        "confusion_matrix": [
+          [
+            123,
+            2
+          ],
+          [
+            1,
+            124
+          ]
+        ],
+        "support": 250
+      },
+      "ml": {
+        "accuracy": 0.768,
+        "precision": 0.7681,
+        "recall": 0.768,
+        "macro_f1": 0.768,
+        "confusion_matrix": [
+          [
+            95,
+            30
+          ],
+          [
+            28,
+            97
+          ]
+        ],
+        "support": 250
+      },
+      "mr": {
+        "accuracy": 0.987,
+        "precision": 0.9866,
+        "recall": 0.9873,
+        "macro_f1": 0.9869,
+        "confusion_matrix": [
+          [
+            105,
+            1
+          ],
+          [
+            2,
+            123
+          ]
+        ],
+        "support": 231
+      },
+      "ta": {
+        "accuracy": 0.94,
+        "precision": 0.9423,
+        "recall": 0.94,
+        "macro_f1": 0.9399,
+        "confusion_matrix": [
+          [
+            122,
+            3
+          ],
+          [
+            12,
+            113
+          ]
+        ],
+        "support": 250
+      },
+      "te": {
+        "accuracy": 0.98,
+        "precision": 0.9808,
+        "recall": 0.98,
+        "macro_f1": 0.98,
+        "confusion_matrix": [
+          [
+            125,
+            0
+          ],
+          [
+            5,
+            120
+          ]
+        ],
+        "support": 250
+      }
+    },
+    "train_info": {
+      "loaded_cached": true
+    }
+  },
+  "E2_multi_source_mbert": {
+    "overall": {
+      "accuracy": 0.9174,
+      "precision": 0.9176,
+      "recall": 0.9173,
+      "macro_f1": 0.9174,
+      "confusion_matrix": [
+        [
+          776,
+          80
+        ],
+        [
+          63,
+          812
+        ]
+      ],
+      "support": 1731
+    },
+    "per_language": {
+      "en": {
+        "accuracy": 0.984,
+        "precision": 0.984,
+        "recall": 0.984,
+        "macro_f1": 0.984,
+        "confusion_matrix": [
+          [
+            123,
+            2
+          ],
+          [
+            2,
+            123
+          ]
+        ],
+        "support": 250
+      },
+      "gu": {
+        "accuracy": 0.916,
+        "precision": 0.9162,
+        "recall": 0.916,
+        "macro_f1": 0.916,
+        "confusion_matrix": [
+          [
+            116,
+            9
+          ],
+          [
+            12,
+            113
+          ]
+        ],
+        "support": 250
+      },
+      "hi": {
+        "accuracy": 0.928,
+        "precision": 0.929,
+        "recall": 0.928,
+        "macro_f1": 0.928,
+        "confusion_matrix": [
+          [
+            113,
+            12
+          ],
+          [
+            6,
+            119
+          ]
+        ],
+        "support": 250
+      },
+      "ml": {
+        "accuracy": 0.732,
+        "precision": 0.7375,
+        "recall": 0.732,
+        "macro_f1": 0.7304,
+        "confusion_matrix": [
+          [
+            82,
+            43
+          ],
+          [
+            24,
+            101
+          ]
+        ],
+        "support": 250
+      },
+      "mr": {
+        "accuracy": 0.9567,
+        "precision": 0.9558,
+        "recall": 0.9578,
+        "macro_f1": 0.9565,
+        "confusion_matrix": [
+          [
+            103,
+            3
+          ],
+          [
+            7,
+            118
+          ]
+        ],
+        "support": 231
+      },
+      "ta": {
+        "accuracy": 0.932,
+        "precision": 0.932,
+        "recall": 0.932,
+        "macro_f1": 0.932,
+        "confusion_matrix": [
+          [
+            117,
+            8
+          ],
+          [
+            9,
+            116
+          ]
+        ],
+        "support": 250
+      },
+      "te": {
+        "accuracy": 0.976,
+        "precision": 0.976,
+        "recall": 0.976,
+        "macro_f1": 0.976,
+        "confusion_matrix": [
+          [
+            122,
+            3
+          ],
+          [
+            3,
+            122
+          ]
+        ],
+        "support": 250
+      }
+    },
+    "train_info": {
+      "best_val_macro_f1": 0.9076149416164528,
+      "history": [
+        {
+          "epoch": 1,
+          "train_loss": 0.40967503290135593,
+          "val_macro_f1": 0.8912545787545787
+        },
+        {
+          "epoch": 2,
+          "train_loss": 0.19027559459364662,
+          "val_macro_f1": 0.9076149416164528
+        }
+      ],
+      "device": "mps"
+    },
+    "unseen_telugu_e4": {
+      "accuracy": 0.3,
+      "precision": 0.2702,
+      "recall": 0.3,
+      "macro_f1": 0.2766,
+      "confusion_matrix": [
+        [
+          6,
+          44
+        ],
+        [
+          26,
+          24
+        ]
+      ],
+      "support": 100
+    }
+  },
+  "E4_cross_source_unseen_te": {
+    "tfidf": {
+      "accuracy": 0.4,
+      "precision": 0.2222,
+      "recall": 0.4,
+      "macro_f1": 0.2857,
+      "confusion_matrix": [
+        [
+          40,
+          10
+        ],
+        [
+          50,
+          0
+        ]
+      ],
+      "support": 100
+    },
+    "xlmr": {
+      "accuracy": 0.25,
+      "precision": 0.1829,
+      "recall": 0.25,
+      "macro_f1": 0.2081,
+      "confusion_matrix": [
+        [
+          24,
+          26
+        ],
+        [
+          49,
+          1
+        ]
+      ],
+      "support": 100
+    }
+  }
+}

@@ -114,7 +114,7 @@ def plot_benchmark_comparison(results: dict[str, Any], out_dir: Path) -> None:
 
 
 def run_all_benchmarks(
-    xlmr_train_cap_per_lang: int = 1200,
+    xlmr_train_cap_per_lang: int = 600,
     xlmr_epochs: int = 2,
     train_mbert: bool = True,
 ) -> dict[str, Any]:
@@ -130,9 +130,12 @@ def run_all_benchmarks(
     e1_val = val_df[val_df["source"] == "zenodo_2024"]
     e1_test = test_df[test_df["source"] == "zenodo_2024"]
 
-    e1_model = TFIDFBaseline()
-    e1_model.train(e1_train["text"].tolist(), e1_train["label"].tolist(), e1_val["text"].tolist(), e1_val["label"].tolist())
-    e1_model.save(E1_TFIDF_MODEL_PATH)
+    if E1_TFIDF_MODEL_PATH.exists():
+        e1_model = TFIDFBaseline.load(E1_TFIDF_MODEL_PATH)
+    else:
+        e1_model = TFIDFBaseline()
+        e1_model.train(e1_train["text"].tolist(), e1_train["label"].tolist(), e1_val["text"].tolist(), e1_val["label"].tolist())
+        e1_model.save(E1_TFIDF_MODEL_PATH)
     e1_preds = e1_model.predict(e1_test["text"].tolist())
     e1_res = evaluate_by_language(e1_test, e1_preds)
     # Also evaluate E1 model on unseen E4 Telugu to expose single-source overfitting
@@ -140,14 +143,18 @@ def run_all_benchmarks(
     e1_res["unseen_telugu_e4"] = compute_metrics(unseen_te_df["label"].values, e1_unseen_preds)
 
     # E2 & E3: Multi-source TF-IDF Baseline (full dataset)
-    tfidf_multi = TFIDFBaseline()
-    tfidf_tune = tfidf_multi.train(
-        train_df["text"].tolist(),
-        train_df["label"].tolist(),
-        val_df["text"].tolist(),
-        val_df["label"].tolist(),
-    )
-    tfidf_multi.save(TFIDF_MODEL_PATH)
+    if TFIDF_MODEL_PATH.exists():
+        tfidf_multi = TFIDFBaseline.load(TFIDF_MODEL_PATH)
+        tfidf_tune = {"best_c": tfidf_multi.c_value, "loaded_cached": True}
+    else:
+        tfidf_multi = TFIDFBaseline()
+        tfidf_tune = tfidf_multi.train(
+            train_df["text"].tolist(),
+            train_df["label"].tolist(),
+            val_df["text"].tolist(),
+            val_df["label"].tolist(),
+        )
+        tfidf_multi.save(TFIDF_MODEL_PATH)
     tfidf_test_preds = tfidf_multi.predict(test_df["text"].tolist())
     e2_tfidf_res = evaluate_by_language(test_df, tfidf_test_preds)
     e2_tfidf_res["tuning"] = tfidf_tune
@@ -166,51 +173,62 @@ def run_all_benchmarks(
         return pd.concat(parts, ignore_index=True).sample(frac=1.0, random_state=42).reset_index(drop=True)
 
     tr_sub = sample_balanced(train_df, xlmr_train_cap_per_lang)
-    va_sub = sample_balanced(val_df, max(200, xlmr_train_cap_per_lang // 4))
+    va_sub = sample_balanced(val_df, max(120, xlmr_train_cap_per_lang // 4))
 
-    print(f"Fine-tuning XLM-RoBERTa on {len(tr_sub)} train / {len(va_sub)} val samples...", flush=True)
-    xlmr = MultilingualTransformer(XLMR_MODEL_NAME, max_length=256)
-    xlmr_train_info = xlmr.train(
-        tr_sub["text"].tolist(),
-        tr_sub["label"].tolist(),
-        va_sub["text"].tolist(),
-        va_sub["label"].tolist(),
-        save_dir=XLMR_MODEL_DIR,
-        epochs=xlmr_epochs,
-        batch_size=8,
-        grad_accum_steps=2,
-    )
+    print(f"Fine-tuning / loading XLM-RoBERTa ({len(tr_sub)} train / {len(va_sub)} val)...", flush=True)
+    if (XLMR_MODEL_DIR / "config.json").exists():
+        xlmr = MultilingualTransformer.load(XLMR_MODEL_DIR, max_length=128)
+        xlmr_train_info = {"loaded_cached": True}
+    else:
+        xlmr = MultilingualTransformer(XLMR_MODEL_NAME, max_length=128)
+        xlmr_train_info = xlmr.train(
+            tr_sub["text"].tolist(),
+            tr_sub["label"].tolist(),
+            va_sub["text"].tolist(),
+            va_sub["label"].tolist(),
+            save_dir=XLMR_MODEL_DIR,
+            epochs=xlmr_epochs,
+            batch_size=4,
+            grad_accum_steps=4,
+        )
 
     # Evaluate XLM-R on balanced test subset (fast & representative) + full unseen E4
-    te_sub = sample_balanced(test_df, 400)
-    xlmr_test_preds = xlmr.predict(te_sub["text"].tolist(), batch_size=16)
+    te_sub = sample_balanced(test_df, 250)
+    xlmr_test_preds = xlmr.predict(te_sub["text"].tolist(), batch_size=8)
     e2_xlmr_res = evaluate_by_language(te_sub, xlmr_test_preds)
     e2_xlmr_res["train_info"] = xlmr_train_info
 
     # Optional mBERT comparison (Abstract mentions comparing XLM-RoBERTa with mBERT)
     mbert_res: dict[str, Any] = {}
     if train_mbert:
-        print(f"Fine-tuning mBERT on {len(tr_sub)} train / {len(va_sub)} val samples...", flush=True)
-        mbert = MultilingualTransformer(MBERT_MODEL_NAME, max_length=256)
-        mbert_info = mbert.train(
-            tr_sub["text"].tolist(),
-            tr_sub["label"].tolist(),
-            va_sub["text"].tolist(),
-            va_sub["label"].tolist(),
-            save_dir=MBERT_MODEL_DIR,
-            epochs=xlmr_epochs,
-            batch_size=8,
-            grad_accum_steps=2,
-        )
-        mbert_preds = mbert.predict(te_sub["text"].tolist(), batch_size=16)
-        mbert_res = evaluate_by_language(te_sub, mbert_preds)
-        mbert_res["train_info"] = mbert_info
-        mbert_unseen_preds = mbert.predict(unseen_te_df["text"].tolist(), batch_size=16)
-        mbert_res["unseen_telugu_e4"] = compute_metrics(unseen_te_df["label"].values, mbert_unseen_preds)
+        try:
+            print(f"Fine-tuning / loading mBERT ({len(tr_sub)} train / {len(va_sub)} val)...", flush=True)
+            if (MBERT_MODEL_DIR / "config.json").exists():
+                mbert = MultilingualTransformer.load(MBERT_MODEL_DIR, max_length=128)
+                mbert_info = {"loaded_cached": True}
+            else:
+                mbert = MultilingualTransformer(MBERT_MODEL_NAME, max_length=128)
+                mbert_info = mbert.train(
+                    tr_sub["text"].tolist(),
+                    tr_sub["label"].tolist(),
+                    va_sub["text"].tolist(),
+                    va_sub["label"].tolist(),
+                    save_dir=MBERT_MODEL_DIR,
+                    epochs=xlmr_epochs,
+                    batch_size=4,
+                    grad_accum_steps=4,
+                )
+            mbert_preds = mbert.predict(te_sub["text"].tolist(), batch_size=8)
+            mbert_res = evaluate_by_language(te_sub, mbert_preds)
+            mbert_res["train_info"] = mbert_info
+            mbert_unseen_preds = mbert.predict(unseen_te_df["text"].tolist(), batch_size=8)
+            mbert_res["unseen_telugu_e4"] = compute_metrics(unseen_te_df["label"].values, mbert_unseen_preds)
+        except Exception as exc:
+            print(f"Warning: mBERT training/eval skipped due to: {exc}", flush=True)
 
     # E4: Cross-source evaluation on unseen Telugu.xlsx
     e4_tfidf_preds = tfidf_multi.predict(unseen_te_df["text"].tolist())
-    e4_xlmr_preds = xlmr.predict(unseen_te_df["text"].tolist(), batch_size=16)
+    e4_xlmr_preds = xlmr.predict(unseen_te_df["text"].tolist(), batch_size=8)
     e4_res = {
         "tfidf": compute_metrics(unseen_te_df["label"].values, e4_tfidf_preds),
         "xlmr": compute_metrics(unseen_te_df["label"].values, e4_xlmr_preds),

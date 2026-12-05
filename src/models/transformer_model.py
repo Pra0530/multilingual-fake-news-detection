@@ -61,6 +61,7 @@ class MultilingualTransformer:
             num_labels=2,
             id2label={0: "Real", 1: "Fake"},
             label2id={"Real": 0, "Fake": 1},
+            attn_implementation="eager",
         ).to(self.device)
 
     def train(
@@ -73,12 +74,25 @@ class MultilingualTransformer:
         epochs: int = 2,
         batch_size: int = 8,
         grad_accum_steps: int = 2,
-        lr: float = 2e-5,
+        lr: float = 3e-5,
         weight_decay: float = 0.01,
+        freeze_bottom_layers: int = 8,
     ) -> dict[str, Any]:
-        """Fine-tune with class-weighted loss, linear warmup, and best Macro-F1 checkpointing."""
+        """Fine-tune top transformer layers + classifier head with class-weighted loss."""
         save_dir = Path(save_dir)
         save_dir.mkdir(parents=True, exist_ok=True)
+
+        if freeze_bottom_layers > 0:
+            for name, param in self.model.named_parameters():
+                if "embeddings" in name:
+                    param.requires_grad = False
+                elif "encoder.layer." in name:
+                    try:
+                        layer_idx = int(name.split("encoder.layer.")[1].split(".")[0])
+                        if layer_idx < freeze_bottom_layers:
+                            param.requires_grad = False
+                    except ValueError:
+                        pass
 
         train_ds = TextClassificationDataset(train_texts, train_labels, self.tokenizer, self.max_length)
         train_loader = DataLoader(train_ds, batch_size=batch_size, shuffle=True)
@@ -88,7 +102,8 @@ class MultilingualTransformer:
         class_weights = torch.tensor(weights, dtype=torch.float32, device=self.device)
         criterion = torch.nn.CrossEntropyLoss(weight=class_weights)
 
-        optimizer = torch.optim.AdamW(self.model.parameters(), lr=lr, weight_decay=weight_decay)
+        trainable_params = [p for p in self.model.parameters() if p.requires_grad]
+        optimizer = torch.optim.AdamW(trainable_params, lr=lr, weight_decay=weight_decay)
         total_steps = max(1, math.ceil(len(train_loader) / grad_accum_steps) * epochs)
         scheduler = get_linear_schedule_with_warmup(
             optimizer,
@@ -119,8 +134,12 @@ class MultilingualTransformer:
                     optimizer.step()
                     scheduler.step()
                     optimizer.zero_grad()
+                    if self.device.type == "mps" and step % 40 == 0:
+                        torch.mps.empty_cache()
 
-            val_probs = self.predict_proba(val_texts, batch_size=batch_size * 2)
+            val_probs = self.predict_proba(val_texts, batch_size=max(4, batch_size))
+            if self.device.type == "mps":
+                torch.mps.empty_cache()
             val_preds = np.argmax(val_probs, axis=1)
             val_f1 = float(f1_score(val_labels, val_preds, average="macro"))
             avg_loss = running_loss / max(1, len(train_loader))

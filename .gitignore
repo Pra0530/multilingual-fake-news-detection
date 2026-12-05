@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.DS_Store
+
+# Raw & large binary data/checkpoints (too large for GitHub)
+data/raw/
+data/processed/*.parquet
+data/processed/*.csv
+models_saved/
+!models_saved/.gitkeep
+!results/.gitkeep
+!data/processed/.gitkeep

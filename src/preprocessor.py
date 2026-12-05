@@ -69,7 +69,7 @@ class NewsArticle:
             return len(TAMIL_RE.findall(text)) >= 8
         if language == "ml":
             return len(MALAYALAM_RE.findall(text)) >= 8
-        if language == "en":
+        if language in ("en", "hinglish", "tenglish"):
             return len(LATIN_RE.findall(text)) >= 15
         return False
 
@@ -156,7 +156,50 @@ class Preprocessor:
         )
 
 
-def run_preprocessing(max_english_rows: int = 20000) -> dict:
+    @staticmethod
+    def extract_headline_slice(text: str, max_words: int = 24) -> str:
+        """Extract the lead sentence / headline-length slice for short-claim domain adaptation."""
+        if not text:
+            return ""
+        # Split on sentence boundaries (English period, Hindi danda, or newline)
+        parts = re.split(r"[।.!?\n]+", text.strip())
+        lead = parts[0].strip() if parts else text.strip()
+        words = lead.split()
+        if len(words) > max_words:
+            lead = " ".join(words[:max_words])
+        elif len(words) < 6 and len(parts) > 1:
+            lead = " ".join((lead + " " + parts[1].strip()).split()[:max_words])
+        return lead.strip()
+
+    def augment_short_headlines(self, train_df: pd.DataFrame, max_per_lang: int = 1200) -> pd.DataFrame:
+        """Augment training split only with headline-length slices for E4 short-claim generalization."""
+        aug_rows: list[dict] = []
+        for lang in sorted(train_df["language"].unique()):
+            sub = train_df[train_df["language"] == lang]
+            if len(sub) > max_per_lang:
+                sub = sub.sample(n=max_per_lang, random_state=self.random_seed)
+            for row in sub.itertuples(index=False):
+                if len(row.text) > 180:
+                    headline = self.extract_headline_slice(row.text)
+                    if NewsArticle.verify_script(headline, row.language):
+                        aug_rows.append(
+                            {
+                                "text": headline,
+                                "language": row.language,
+                                "label": int(row.label),
+                                "source": f"{row.source}_headline_aug",
+                            }
+                        )
+        if not aug_rows:
+            return train_df
+        aug_df = pd.DataFrame(aug_rows, columns=SCHEMA_COLUMNS)
+        combined = pd.concat([train_df, aug_df], ignore_index=True)
+        combined["_hash"] = combined["text"].apply(self._text_hash)
+        combined = combined.drop_duplicates(subset=["_hash"]).drop(columns=["_hash"]).reset_index(drop=True)
+        return combined
+
+
+def run_preprocessing(max_english_rows: int = 20000, augment_headlines: bool = True) -> dict:
     """Run full Phase 2 standardization and save processed CSVs."""
     PROCESSED_DATA_DIR.mkdir(parents=True, exist_ok=True)
     loader = DatasetLoader()
@@ -173,6 +216,8 @@ def run_preprocessing(max_english_rows: int = 20000) -> dict:
     ].reset_index(drop=True)
 
     train_df, val_df, test_df = prep.split_data(clean_multi)
+    if augment_headlines:
+        train_df = prep.augment_short_headlines(train_df, max_per_lang=1500)
 
     clean_multi.to_csv(UNIFIED_CSV, index=False)
     train_df.to_csv(TRAIN_CSV, index=False)

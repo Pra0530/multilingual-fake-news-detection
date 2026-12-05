@@ -27,7 +27,7 @@ UNSEEN_TELUGU_CSV = PROCESSED_DATA_DIR / "unseen_telugu_e4.csv"
 # Unified schema
 SCHEMA_COLUMNS = ["text", "language", "label", "source"]
 LABEL_MAP = {0: "Real", 1: "Fake"}
-SUPPORTED_LANGUAGES = ("en", "hi", "te", "gu", "mr", "ta", "ml")
+SUPPORTED_LANGUAGES = ("en", "hi", "te", "gu", "mr", "ta", "ml", "hinglish", "tenglish")
 
 # Split ratios (70 / 15 / 15 as defined in PPT)
 TRAIN_RATIO = 0.70
@@ -35,13 +35,16 @@ VAL_RATIO = 0.15
 TEST_RATIO = 0.15
 RANDOM_SEED = 42
 
-# Transformer model identifiers (from PPT)
+# Transformer model identifiers (from PPT + Code-Mixed Expansion)
 XLMR_MODEL_NAME = "xlm-roberta-base"
 MBERT_MODEL_NAME = "bert-base-multilingual-cased"
 INDICBERT_MODEL_NAME = "ai4bharat/indic-bert"
+MURIL_MODEL_NAME = "google/muril-base-cased"
 
 # Saved model artifact paths
 TFIDF_MODEL_PATH = MODELS_DIR / "tfidf_baseline.joblib"
 XLMR_MODEL_DIR = MODELS_DIR / "xlmr_finetuned"
 MBERT_MODEL_DIR = MODELS_DIR / "mbert_finetuned"
+MURIL_MODEL_DIR = MODELS_DIR / "muril_finetuned"
+CALIBRATION_PATH = RESULTS_DIR / "temperature_calibration.json"
 E1_TFIDF_MODEL_PATH = MODELS_DIR / "e1_zenodo_tfidf.joblib"

@@ -154,19 +154,37 @@ class DatasetLoader:
         return pd.concat(frames, ignore_index=True)[SCHEMA_COLUMNS]
 
     def load_tamil(self) -> pd.DataFrame:
-        """Load Tamil fake news datasets (TamilFakeAndRealNew.csv: Is Fake 1=Fake, 0=Real)."""
-        path = self.tamil_dir / "TamilFakeAndRealNew.csv"
-        if not path.exists():
+        """Load Tamil fake news datasets (TamilFakeAndRealNew.csv + Tamil-News-Headlines.csv)."""
+        frames: list[pd.DataFrame] = []
+        path_full = self.tamil_dir / "TamilFakeAndRealNew.csv"
+        if path_full.exists():
+            df = pd.read_csv(path_full)
+            frames.append(
+                pd.DataFrame(
+                    {
+                        "text": df["Tamil"].fillna("").astype(str),
+                        "language": "ta",
+                        "label": df["Is Fake"].astype(int),
+                        "source": "tamil_news_2022",
+                    }
+                )
+            )
+        path_head = self.tamil_dir / "Tamil-News-Headlines.csv"
+        if path_head.exists():
+            df_h = pd.read_csv(path_head)
+            frames.append(
+                pd.DataFrame(
+                    {
+                        "text": df_h["News"].fillna("").astype(str),
+                        "language": "ta",
+                        "label": df_h["Authenticity"].astype(int),
+                        "source": "tamil_headlines_short",
+                    }
+                )
+            )
+        if not frames:
             return pd.DataFrame(columns=SCHEMA_COLUMNS)
-        df = pd.read_csv(path)
-        return pd.DataFrame(
-            {
-                "text": df["Tamil"].fillna("").astype(str),
-                "language": "ta",
-                "label": df["Is Fake"].astype(int),
-                "source": "tamil_news_2022",
-            }
-        )[SCHEMA_COLUMNS]
+        return pd.concat(frames, ignore_index=True)[SCHEMA_COLUMNS]
 
     def load_malayalam(self) -> pd.DataFrame:
         """Load DravidianLangTech EACL 2024 Malayalam Fake News datasets."""

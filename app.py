@@ -8,13 +8,17 @@ from pathlib import Path
 import pandas as pd
 import streamlit as st
 
+from src.calibration import TemperatureScaler, classify_with_uncertainty
 from src.config import (
+    CALIBRATION_PATH,
     MBERT_MODEL_DIR,
+    MURIL_MODEL_DIR,
     RESULTS_DIR,
     TFIDF_MODEL_PATH,
     XLMR_MODEL_DIR,
 )
 from src.explainer import FakeNewsExplainer
+from src.fact_check import retrieve_live_evidence
 from src.models.tfidf_baseline import TFIDFBaseline
 from src.models.transformer_model import MultilingualTransformer
 from src.preprocessor import NewsArticle
@@ -56,17 +60,26 @@ def predict_single(text: str, model_choice: str) -> tuple[str, float, float, lis
         probs = model.predict_proba([cleaned])[0]
         explainer = FakeNewsExplainer(transformer_model=model)
         tokens = explainer.explain_transformer_shap(cleaned, top_k=10, max_evals=80)
+    elif model_choice == "Fine-tuned MuRIL (Indic/Code-Mixed)":
+        model = load_transformer(MURIL_MODEL_DIR)
+        if model is None:
+            raise RuntimeError("MuRIL model not trained yet. Run Colab notebook or `python -m src.evaluate`.")
+        probs = model.predict_proba([cleaned])[0]
+        explainer = FakeNewsExplainer(transformer_model=model)
+        tokens = explainer.explain_transformer_shap(cleaned, top_k=10, max_evals=80)
     else:
         model = load_transformer(XLMR_MODEL_DIR)
         if model is None:
             raise RuntimeError("XLM-RoBERTa model not trained yet. Run `python -m src.evaluate`.")
         probs = model.predict_proba([cleaned])[0]
+        scaler = TemperatureScaler.load(CALIBRATION_PATH)
+        probs = scaler.apply_to_probs(probs.reshape(1, 2))[0]
         explainer = FakeNewsExplainer(transformer_model=model)
         tokens = explainer.explain_transformer_shap(cleaned, top_k=10, max_evals=80)
 
     real_prob = float(probs[0]) * 100.0
     fake_prob = float(probs[1]) * 100.0
-    verdict = "FAKE" if fake_prob >= real_prob else "REAL"
+    verdict = classify_with_uncertainty(fake_prob / 100.0)
     return verdict, fake_prob, real_prob, tokens
 
 
@@ -90,6 +103,8 @@ def main() -> None:
         available_models = []
         if XLMR_MODEL_DIR.exists():
             available_models.append("Fine-tuned XLM-RoBERTa")
+        if MURIL_MODEL_DIR.exists():
+            available_models.append("Fine-tuned MuRIL (Indic/Code-Mixed)")
         if MBERT_MODEL_DIR.exists():
             available_models.append("Fine-tuned mBERT")
         if TFIDF_MODEL_PATH.exists():
@@ -99,6 +114,15 @@ def main() -> None:
 
         model_choice = st.selectbox("Select Model", available_models)
         mode = st.radio("Analysis Mode", ["Single-Language Detection", "Cross-Lingual Comparison"])
+
+        st.markdown("---")
+        st.subheader("Live RAG Fact Verification")
+        enable_rag = st.checkbox("Enable Live Evidence Retrieval", value=True)
+        google_api_key = st.text_input(
+            "Google Fact Check API Key (Optional)",
+            type="password",
+            help="Optional: uses Google Fact Check Tools API + zero-key IFCN RSS feeds (Alt News, BOOM Live, Vishvas News).",
+        )
 
         st.markdown("---")
         st.warning(
@@ -115,7 +139,19 @@ def main() -> None:
             with col2:
                 lang = st.selectbox(
                     "Language",
-                    ["English (EN)", "Hindi (HI)", "Telugu (TE)", "Gujarati (GU)", "Marathi (MR)", "Tamil (TA)", "Malayalam (ML)"],
+                    [
+                        "English (EN)",
+                        "Hindi (HI)",
+                        "Telugu (TE)",
+                        "Gujarati (GU)",
+                        "Marathi (MR)",
+                        "Tamil (TA)",
+                        "Malayalam (ML)",
+                        "Hinglish (Code-Mixed)",
+                        "Tenglish (Code-Mixed)",
+                        "Kannada (Zero-Shot)",
+                        "Punjabi (Zero-Shot)",
+                    ],
                 )
             with col1:
                 text = st.text_area(
@@ -137,8 +173,13 @@ def main() -> None:
 
                     if verdict == "FAKE":
                         st.error(f"🚨 Verdict: **FAKE NEWS** (Confidence: {fake_p:.1f}%)")
-                    else:
+                    elif verdict == "REAL":
                         st.success(f"✅ Verdict: **REAL NEWS** (Confidence: {real_p:.1f}%)")
+                    else:
+                        st.warning(
+                            f"⚠️ Verdict: **UNCERTAIN / NEEDS REVIEW** "
+                            f"(Fake: {fake_p:.1f}% | Real: {real_p:.1f}% — within 45%–55% abstention band)"
+                        )
 
                     m1, m2 = st.columns(2)
                     m1.metric("Fake Probability", f"{fake_p:.2f}%")
@@ -146,6 +187,21 @@ def main() -> None:
 
                     st.subheader("Explainable AI — Top Influential Tokens (SHAP / Weights)")
                     render_token_explanation(tokens)
+
+                    if enable_rag:
+                        st.subheader("Live RAG Fact-Check Evidence (Google ClaimReview & IFCN Feeds)")
+                        lang_code = lang.split("(")[-1].rstrip(")").lower()[:2]
+                        ev = retrieve_live_evidence(text, language=lang_code, google_api_key=google_api_key)
+                        if ev["google_fact_checks"]:
+                            st.markdown("**Google Fact Check Tools Matches:**")
+                            for hit in ev["google_fact_checks"]:
+                                st.markdown(f"- **{hit['source']}** (`{hit['rating']}`): [{hit['title'] or hit['claim_text'][:80]}]({hit['url']})")
+                        if ev["ifcn_recent_matches"]:
+                            st.markdown("**IFCN Indian Fact-Checker Feed Matches (Alt News / BOOM / Vishvas):**")
+                            for hit in ev["ifcn_recent_matches"]:
+                                st.markdown(f"- **{hit['source']}**: [{hit['title']}]({hit['url']})")
+                        if not ev["google_fact_checks"] and not ev["ifcn_recent_matches"]:
+                            st.info("No direct matching ClaimReview or recent IFCN feed entries found for this snippet.")
 
         else:
             st.subheader("Cross-Lingual Consistency Comparison")

@@ -13,7 +13,9 @@ import numpy as np
 import pandas as pd
 from sklearn.metrics import accuracy_score, confusion_matrix, f1_score, precision_score, recall_score
 
+from src.calibration import TemperatureScaler
 from src.config import (
+    CALIBRATION_PATH,
     E1_TFIDF_MODEL_PATH,
     MBERT_MODEL_DIR,
     MBERT_MODEL_NAME,
@@ -117,6 +119,7 @@ def run_all_benchmarks(
     xlmr_train_cap_per_lang: int = 600,
     xlmr_epochs: int = 2,
     train_mbert: bool = True,
+    force_retrain: bool = False,
 ) -> dict[str, Any]:
     """Train models and run E1-E4 benchmarks, saving models and results."""
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -143,7 +146,7 @@ def run_all_benchmarks(
     e1_res["unseen_telugu_e4"] = compute_metrics(unseen_te_df["label"].values, e1_unseen_preds)
 
     # E2 & E3: Multi-source TF-IDF Baseline (full dataset)
-    if TFIDF_MODEL_PATH.exists():
+    if TFIDF_MODEL_PATH.exists() and not force_retrain:
         tfidf_multi = TFIDFBaseline.load(TFIDF_MODEL_PATH)
         tfidf_tune = {"best_c": tfidf_multi.c_value, "loaded_cached": True}
     else:
@@ -176,7 +179,7 @@ def run_all_benchmarks(
     va_sub = sample_balanced(val_df, max(120, xlmr_train_cap_per_lang // 4))
 
     print(f"Fine-tuning / loading XLM-RoBERTa ({len(tr_sub)} train / {len(va_sub)} val)...", flush=True)
-    if (XLMR_MODEL_DIR / "config.json").exists():
+    if (XLMR_MODEL_DIR / "config.json").exists() and not force_retrain:
         xlmr = MultilingualTransformer.load(XLMR_MODEL_DIR, max_length=128)
         xlmr_train_info = {"loaded_cached": True}
     else:
@@ -192,11 +195,20 @@ def run_all_benchmarks(
             grad_accum_steps=4,
         )
 
+    # Fit Temperature Scaling on validation subset for calibrated probabilities
+    val_probs_xlmr = xlmr.predict_proba(va_sub["text"].tolist(), batch_size=8)
+    val_logits_xlmr = np.log(np.clip(val_probs_xlmr, 1e-7, 1.0 - 1e-7))
+    scaler = TemperatureScaler()
+    fitted_t = scaler.fit(val_logits_xlmr, va_sub["label"].values)
+    scaler.save(CALIBRATION_PATH, extra={"model": "xlmr_finetuned", "val_support": len(va_sub)})
+    e2_xlmr_calib = {"temperature": round(fitted_t, 4)}
+
     # Evaluate XLM-R on balanced test subset (fast & representative) + full unseen E4
     te_sub = sample_balanced(test_df, 250)
     xlmr_test_preds = xlmr.predict(te_sub["text"].tolist(), batch_size=8)
     e2_xlmr_res = evaluate_by_language(te_sub, xlmr_test_preds)
     e2_xlmr_res["train_info"] = xlmr_train_info
+    e2_xlmr_res["calibration"] = e2_xlmr_calib
 
     # Optional mBERT comparison (Abstract mentions comparing XLM-RoBERTa with mBERT)
     mbert_res: dict[str, Any] = {}

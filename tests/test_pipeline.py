@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pandas as pd
 
+from src.calibration import TemperatureScaler, classify_with_uncertainty
 from src.data_loader import fix_mojibake
 from src.evaluate import compute_metrics, evaluate_by_language
 from src.explainer import FakeNewsExplainer
@@ -82,3 +83,22 @@ def test_evaluate_metrics_and_by_language() -> None:
     m = compute_metrics([0, 1], [0, 1])
     assert m["accuracy"] == 1.0
     assert m["macro_f1"] == 1.0
+
+
+def test_calibration_and_uncertainty_band() -> None:
+    import numpy as np
+
+    assert classify_with_uncertainty(0.50) == "UNCERTAIN / NEEDS REVIEW"
+    assert classify_with_uncertainty(0.80) == "FAKE"
+    assert classify_with_uncertainty(0.20) == "REAL"
+
+    scaler = TemperatureScaler(temperature=1.5)
+    probs = scaler.apply_to_probs(np.array([[0.1, 0.9]]))
+    assert abs(probs.sum() - 1.0) < 1e-5
+    assert probs[0, 1] < 0.9
+
+
+def test_extract_headline_slice() -> None:
+    long_text = "First important breaking news sentence about economic policy. Second sentence has more details here."
+    sliced = Preprocessor.extract_headline_slice(long_text, max_words=10)
+    assert sliced == "First important breaking news sentence about economic policy"

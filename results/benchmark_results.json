@@ -251,24 +251,126 @@
   },
   "E2_multi_source_xlmr": {
     "overall": {
-      "accuracy": 0.9457,
-      "precision": 0.9458,
-      "recall": 0.9458,
-      "macro_f1": 0.9457,
+      "accuracy": 0.9445,
+      "precision": 0.9445,
+      "recall": 0.9445,
+      "macro_f1": 0.9445,
       "confusion_matrix": [
         [
-          818,
-          38
+          807,
+          49
         ],
         [
-          56,
-          819
+          47,
+          828
         ]
       ],
       "support": 1731
     },
     "per_language": {
       "en": {
+        "accuracy": 0.988,
+        "precision": 0.988,
+        "recall": 0.988,
+        "macro_f1": 0.988,
+        "confusion_matrix": [
+          [
+            124,
+            1
+          ],
+          [
+            2,
+            123
+          ]
+        ],
+        "support": 250
+      },
+      "gu": {
+        "accuracy": 0.968,
+        "precision": 0.968,
+        "recall": 0.968,
+        "macro_f1": 0.968,
+        "confusion_matrix": [
+          [
+            121,
+            4
+          ],
+          [
+            4,
+            121
+          ]
+        ],
+        "support": 250
+      },
+      "hi": {
+        "accuracy": 0.988,
+        "precision": 0.9883,
+        "recall": 0.988,
+        "macro_f1": 0.988,
+        "confusion_matrix": [
+          [
+            122,
+            3
+          ],
+          [
+            0,
+            125
+          ]
+        ],
+        "support": 250
+      },
+      "ml": {
+        "accuracy": 0.756,
+        "precision": 0.7568,
+        "recall": 0.756,
+        "macro_f1": 0.7558,
+        "confusion_matrix": [
+          [
+            91,
+            34
+          ],
+          [
+            27,
+            98
+          ]
+        ],
+        "support": 250
+      },
+      "mr": {
+        "accuracy": 0.987,
+        "precision": 0.9883,
+        "recall": 0.9858,
+        "macro_f1": 0.9869,
+        "confusion_matrix": [
+          [
+            103,
+            3
+          ],
+          [
+            0,
+            125
+          ]
+        ],
+        "support": 231
+      },
+      "ta": {
+        "accuracy": 0.94,
+        "precision": 0.9414,
+        "recall": 0.94,
+        "macro_f1": 0.94,
+        "confusion_matrix": [
+          [
+            121,
+            4
+          ],
+          [
+            11,
+            114
+          ]
+        ],
+        "support": 250
+      },
+      "te": {
         "accuracy": 0.988,
         "precision": 0.9883,
         "recall": 0.988,
@@ -284,287 +386,29 @@
           ]
         ],
         "support": 250
-      },
-      "gu": {
-        "accuracy": 0.972,
-        "precision": 0.9723,
-        "recall": 0.972,
-        "macro_f1": 0.972,
-        "confusion_matrix": [
-          [
-            123,
-            2
-          ],
-          [
-            5,
-            120
-          ]
-        ],
-        "support": 250
-      },
-      "hi": {
-        "accuracy": 0.988,
-        "precision": 0.988,
-        "recall": 0.988,
-        "macro_f1": 0.988,
-        "confusion_matrix": [
-          [
-            123,
-            2
-          ],
-          [
-            1,
-            124
-          ]
-        ],
-        "support": 250
-      },
-      "ml": {
-        "accuracy": 0.768,
-        "precision": 0.7681,
-        "recall": 0.768,
-        "macro_f1": 0.768,
-        "confusion_matrix": [
-          [
-            95,
-            30
-          ],
-          [
-            28,
-            97
-          ]
-        ],
-        "support": 250
-      },
-      "mr": {
-        "accuracy": 0.987,
-        "precision": 0.9866,
-        "recall": 0.9873,
-        "macro_f1": 0.9869,
-        "confusion_matrix": [
-          [
-            105,
-            1
-          ],
-          [
-            2,
-            123
-          ]
-        ],
-        "support": 231
-      },
-      "ta": {
-        "accuracy": 0.94,
-        "precision": 0.9423,
-        "recall": 0.94,
-        "macro_f1": 0.9399,
-        "confusion_matrix": [
-          [
-            122,
-            3
-          ],
-          [
-            12,
-            113
-          ]
-        ],
-        "support": 250
-      },
-      "te": {
-        "accuracy": 0.98,
-        "precision": 0.9808,
-        "recall": 0.98,
-        "macro_f1": 0.98,
-        "confusion_matrix": [
-          [
-            125,
-            0
-          ],
-          [
-            5,
-            120
-          ]
-        ],
-        "support": 250
       }
     },
     "train_info": {
-      "loaded_cached": true
-    }
-  },
-  "E2_multi_source_mbert": {
-    "overall": {
-      "accuracy": 0.9174,
-      "precision": 0.9176,
-      "recall": 0.9173,
-      "macro_f1": 0.9174,
-      "confusion_matrix": [
-        [
-          776,
-          80
-        ],
-        [
-          63,
-          812
-        ]
-      ],
-      "support": 1731
-    },
-    "per_language": {
-      "en": {
-        "accuracy": 0.984,
-        "precision": 0.984,
-        "recall": 0.984,
-        "macro_f1": 0.984,
-        "confusion_matrix": [
-          [
-            123,
-            2
-          ],
-          [
-            2,
-            123
-          ]
-        ],
-        "support": 250
-      },
-      "gu": {
-        "accuracy": 0.916,
-        "precision": 0.9162,
-        "recall": 0.916,
-        "macro_f1": 0.916,
-        "confusion_matrix": [
-          [
-            116,
-            9
-          ],
-          [
-            12,
-            113
-          ]
-        ],
-        "support": 250
-      },
-      "hi": {
-        "accuracy": 0.928,
-        "precision": 0.929,
-        "recall": 0.928,
-        "macro_f1": 0.928,
-        "confusion_matrix": [
-          [
-            113,
-            12
-          ],
-          [
-            6,
-            119
-          ]
-        ],
-        "support": 250
-      },
-      "ml": {
-        "accuracy": 0.732,
-        "precision": 0.7375,
-        "recall": 0.732,
-        "macro_f1": 0.7304,
-        "confusion_matrix": [
-          [
-            82,
-            43
-          ],
-          [
-            24,
-            101
-          ]
-        ],
-        "support": 250
-      },
-      "mr": {
-        "accuracy": 0.9567,
-        "precision": 0.9558,
-        "recall": 0.9578,
-        "macro_f1": 0.9565,
-        "confusion_matrix": [
-          [
-            103,
-            3
-          ],
-          [
-            7,
-            118
-          ]
-        ],
-        "support": 231
-      },
-      "ta": {
-        "accuracy": 0.932,
-        "precision": 0.932,
-        "recall": 0.932,
-        "macro_f1": 0.932,
-        "confusion_matrix": [
-          [
-            117,
-            8
-          ],
-          [
-            9,
-            116
-          ]
-        ],
-        "support": 250
-      },
-      "te": {
-        "accuracy": 0.976,
-        "precision": 0.976,
-        "recall": 0.976,
-        "macro_f1": 0.976,
-        "confusion_matrix": [
-          [
-            122,
-            3
-          ],
-          [
-            3,
-            122
-          ]
-        ],
-        "support": 250
-      }
-    },
-    "train_info": {
-      "best_val_macro_f1": 0.9076149416164528,
+      "best_val_macro_f1": 0.9390396568803545,
       "history": [
         {
           "epoch": 1,
-          "train_loss": 0.40967503290135593,
-          "val_macro_f1": 0.8912545787545787
+          "train_loss": 0.4010595799824001,
+          "val_macro_f1": 0.9207798570855896
         },
         {
           "epoch": 2,
-          "train_loss": 0.19027559459364662,
-          "val_macro_f1": 0.9076149416164528
+          "train_loss": 0.1746168616555986,
+          "val_macro_f1": 0.9390396568803545
         }
       ],
       "device": "mps"
     },
-    "unseen_telugu_e4": {
-      "accuracy": 0.3,
-      "precision": 0.2702,
-      "recall": 0.3,
-      "macro_f1": 0.2766,
-      "confusion_matrix": [
-        [
-          6,
-          44
-        ],
-        [
-          26,
-          24
-        ]
-      ],
-      "support": 100
+    "calibration": {
+      "temperature": 1.2947
     }
   },
+  "E2_multi_source_mbert": {},
   "E4_cross_source_unseen_te": {
     "tfidf": {
       "accuracy": 0.4,
@@ -584,14 +428,14 @@
       "support": 100
     },
     "xlmr": {
-      "accuracy": 0.25,
-      "precision": 0.1829,
-      "recall": 0.25,
-      "macro_f1": 0.2081,
+      "accuracy": 0.22,
+      "precision": 0.1667,
+      "recall": 0.22,
+      "macro_f1": 0.1875,
       "confusion_matrix": [
         [
-          24,
-          26
+          21,
+          29
         ],
         [
           49,
